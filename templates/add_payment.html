@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Record Payment - Rent Management{% endblock %}
+
+{% block content %}
+<h1>Record Payment</h1>
+
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="tenant_id">Tenant *</label>
+            <select id="tenant_id" name="tenant_id" required>
+                <option value="">-- Select Tenant --</option>
+                {% for tenant in tenants %}
+                <option value="{{ tenant.id }}">{{ tenant.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="unit_id">Unit *</label>
+            <select id="unit_id" name="unit_id" required>
+                <option value="">-- Select Unit --</option>
+                {% for unit in units %}
+                <option value="{{ unit.id }}">{{ unit.unit_number }} (Rent: ₹{{ unit.rent_amount }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="billing_month">Billing Month *</label>
+            <input type="month" id="billing_month" name="billing_month" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="amount_paid">Amount Paid *</label>
+            <input type="number" id="amount_paid" name="amount_paid" step="0.01" required placeholder="10000.00">
+        </div>
+        
+        <div class="form-group">
+            <label for="elec_reading">New Electricity Meter Reading (kWh)</label>
+            <input type="number" id="elec_reading" name="elec_reading" step="0.01" placeholder="1250.50">
+            <small style="color: #7f8c8d;">Leave empty if not applicable</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="elec_rate">Electricity Rate (₹ per kWh)</label>
+            <input type="number" id="elec_rate" name="elec_rate" step="0.01" value="8.00" placeholder="8.00">
+        </div>
+        
+        <div id="elec_info" style="background: #e8f5e9; padding: 1rem; border-radius: 4px; margin-bottom: 1rem; display: none;">
+            <p><strong>Last Reading:</strong> <span id="last_reading">-</span> kWh</p>
+            <p><strong>Consumption:</strong> <span id="consumption">-</span> kWh</p>
+            <p><strong>Electricity Cost:</strong> ₹<span id="elec_cost">0.00</span></p>
+        </div>
+        
+        <div class="form-group">
+            <label for="paid_on">Payment Date *</label>
+            <input type="date" id="paid_on" name="paid_on" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" rows="3" placeholder="Additional notes..."></textarea>
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-success">Record Payment</button>
+            <a href="{{ url_for('payments') }}" class="btn btn-danger">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.getElementById('paid_on').valueAsDate = new Date();
+    
+    const currentDate = new Date();
+    const currentMonth = currentDate.toISOString().slice(0, 7);
+    document.getElementById('billing_month').value = currentMonth;
+    
+    const unitSelect = document.getElementById('unit_id');
+    const elecReading = document.getElementById('elec_reading');
+    const elecRate = document.getElementById('elec_rate');
+    const elecInfo = document.getElementById('elec_info');
+    
+    async function updateElectricityCalc() {
+        const unitId = unitSelect.value;
+        const newReading = parseFloat(elecReading.value);
+        const rate = parseFloat(elecRate.value) || 0;
+        
+        if (!unitId || !newReading) {
+            elecInfo.style.display = 'none';
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/get-last-reading/${unitId}`);
+            const data = await response.json();
+            const lastReading = data.last_reading || 0;
+            
+            const consumption = newReading - lastReading;
+            const cost = consumption * rate;
+            
+            document.getElementById('last_reading').textContent = lastReading.toFixed(2);
+            document.getElementById('consumption').textContent = consumption.toFixed(2);
+            document.getElementById('elec_cost').textContent = cost.toFixed(2);
+            
+            elecInfo.style.display = 'block';
+        } catch (error) {
+            console.error('Error fetching last reading:', error);
+        }
+    }
+    
+    unitSelect.addEventListener('change', updateElectricityCalc);
+    elecReading.addEventListener('input', updateElectricityCalc);
+    elecRate.addEventListener('input', updateElectricityCalc);
+</script>
+{% endblock %}

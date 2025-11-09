@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Tenant - Rent Management{% endblock %}
+
+{% block content %}
+<h1>Edit Tenant</h1>
+
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="name">Name *</label>
+            <input type="text" id="name" name="name" value="{{ tenant.name }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" name="phone" value="{{ tenant.phone or '' }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" value="{{ tenant.email or '' }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="joined_on">Joined On *</label>
+            <input type="date" id="joined_on" name="joined_on" value="{{ tenant.joined_on.strftime('%Y-%m-%d') }}" required>
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-success">Update Tenant</button>
+            <a href="{{ url_for('tenants') }}" class="btn btn-danger">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

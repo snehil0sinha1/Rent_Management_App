@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Rent Management{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Tenants</h3>
+        <div class="value">{{ total_tenants }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Total Units</h3>
+        <div class="value">{{ total_units }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Monthly Revenue</h3>
+        <div class="value">₹{{ "%.2f"|format(monthly_revenue) }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Quick Actions</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+        <a href="{{ url_for('add_tenant') }}" class="btn btn-primary">➕ Add Tenant</a>
+        <a href="{{ url_for('add_unit') }}" class="btn btn-primary">🏢 Add Unit</a>
+        <a href="{{ url_for('add_payment') }}" class="btn btn-success">💰 Record Payment</a>
+        <a href="{{ url_for('add_meter_reading') }}" class="btn btn-warning">⚡ Add Meter Reading</a>
+        <a href="{{ url_for('payments') }}" class="btn btn-primary">📊 View All Payments</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Recent Payments</h2>
+    
+    {% if recent_payments %}
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Tenant</th>
+                <th>Unit</th>
+                <th>Amount</th>
+                <th>Elec Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in recent_payments %}
+            <tr>
+                <td data-label="Date">{{ payment.paid_on.strftime('%Y-%m-%d') }}</td>
+                <td data-label="Tenant">{{ payment.tenant_name }}</td>
+                <td data-label="Unit">{{ payment.unit_number }}</td>
+                <td data-label="Amount">₹{{ "%.2f"|format(payment.amount_paid) }}</td>
+                <td data-label="Elec Cost">₹{{ "%.2f"|format(payment.elec_cost) if payment.elec_cost else '0.00' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No payments recorded yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
